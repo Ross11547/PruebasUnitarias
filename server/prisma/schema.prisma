@@ -1,0 +1,83 @@
+// This isyourPrismaschemafile,
+//learnmoreaboutitinthedocs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id         Int          @id @default(autoincrement())
+  nombre     String
+  apellido   String
+  telefono   String
+  ci         Int
+  correo     String       @unique
+  password   String
+  idRol      Int
+  activo     Boolean
+  idFacultad Int?
+  facultad   Facultad?    @relation(fields: [idFacultad], references: [id])
+  rol        Rol          @relation(fields: [idRol], references: [id])
+  githubAuth GithubAuth[]
+}
+
+model Rol {
+  id      Int       @id @default(autoincrement())
+  nombre  String
+  Usuario Usuario[]
+}
+
+model GithubAuth {
+  id             Int     @id @default(autoincrement())
+  installationId Int?
+  usuarioId      Int
+  githubId       Int
+  login          String
+  avatarUrl      String?
+  correo         String?
+  tipoCuenta     String
+  accessToken    String
+  usuario        Usuario @relation(fields: [usuarioId], references: [id])
+}
+
+model Facultad {
+  id      Int       @id @default(autoincrement())
+  nombre  String
+  theme   Json?
+  Carrera Carrera[]
+  Usuario Usuario[]
+}
+
+model Carrera {
+  id         Int       @id @default(autoincrement())
+  nombre     String
+  idFacultad Int
+  facultad   Facultad  @relation(fields: [idFacultad], references: [id])
+  Materia    Materia[]
+}
+
+model Materia {
+  id        Int      @id @default(autoincrement())
+  nombre    String
+  Aula      String
+  horario   DateTime
+  idCarrera Int
+  carrera   Carrera  @relation(fields: [idCarrera], references: [id])
+}
+
+model Documento {
+  id       Int      @id @default(autoincrement())
+  nombre   String
+  ruta     String
+  mimetype String
+  tamaño   Int
+  creadoEn DateTime @default(now())
+}
