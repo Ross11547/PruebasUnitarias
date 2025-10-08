@@ -71,10 +71,10 @@ app.post("/usuario", async (req, res) => {
       return;
     }
 
-    const correoValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!correoValido.test(correo)) {
+    const correoValidado = /^[a-zA-Z0-9._%+-]+@unifranz\.edu\.bo$/i;
+    if (!correoValidado.test(correo)) {
       res.status(400).json({
-        mensaje: "El correo debe tener un formato válido.",
+        mensaje: "El correo debe ser institucional (@unifranz.edu.bo)",
       });
       return;
     }
